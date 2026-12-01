@@ -1,6 +1,7 @@
 #include "db/databasemanager.h"
 
 #include <QCryptographicHash>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -56,7 +57,10 @@ DatabaseManager::DatabaseManager(QObject *parent)
 
 DatabaseManager::~DatabaseManager()
 {
-    close();
+    // QApplication 析构之后 Qt 会拒绝再访问 QSqlDatabase（"requires a QCoreApplication"），
+    // 因此进程退出时才析构的单例只在应用对象仍存在时关闭连接。
+    if (QCoreApplication::instance())
+        close();
 }
 
 bool DatabaseManager::open(const QString &filePath, QString *error)
