@@ -1,0 +1,26 @@
+# 构建产物
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+*.o
+*.obj
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+*.exe
+*.dll
+*.a
+
+# Qt Creator 本地配置
+*.user
+*.user.*
+.qtcreator/
+
+# 运行时数据库与截图（程序自己生成）
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+screenshots/
