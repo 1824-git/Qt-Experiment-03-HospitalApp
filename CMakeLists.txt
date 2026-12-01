@@ -52,6 +52,8 @@ qt_add_executable(HospitalApp
     src/tests/selftest.cpp
     src/tests/demoshots.h
     src/tests/demoshots.cpp
+    src/tests/guideddemo.h
+    src/tests/guideddemo.cpp
 )
 
 # 建库脚本随可执行文件一起打包（程序首次运行时从 :/sql/schema.sql 读取）

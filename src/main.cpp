@@ -1,6 +1,7 @@
 #include "appinfo.h"
 #include "db/databasemanager.h"
 #include "tests/demoshots.h"
+#include "tests/guideddemo.h"
 #include "tests/selftest.h"
 #include "ui/dialogservice.h"
 #include "ui/mainwindow.h"
@@ -38,7 +39,9 @@ int main(int argc, char *argv[])
                                       QStringLiteral("运行自动化测试（数据一致性 / 异常场景）后退出"));
     QCommandLineOption shotsOption(QStringLiteral("demo-shots"),
                                    QStringLiteral("按脚本生成演示截图后退出"), QStringLiteral("dir"));
-    parser.addOptions({dbOption, freshOption, selftestOption, shotsOption});
+    QCommandLineOption guidedOption(QStringLiteral("guided"),
+                                    QStringLiteral("以人工节奏驱动演示（移动鼠标、逐字输入），用于录屏"));
+    parser.addOptions({dbOption, freshOption, selftestOption, shotsOption, guidedOption});
     parser.process(app);
 
     const QString defaultDb = QDir(QCoreApplication::applicationDirPath())
@@ -48,7 +51,8 @@ int main(int argc, char *argv[])
     if (parser.isSet(freshOption))
         QFile::remove(dbPath);
 
-    const bool headless = parser.isSet(selftestOption) || parser.isSet(shotsOption);
+    const bool headless = parser.isSet(selftestOption) || parser.isSet(shotsOption)
+        || parser.isSet(guidedOption);
     if (!headless) {
 #ifdef Q_OS_WIN
         // GUI 模式隐藏控制台窗口（程序以控制台子系统构建，便于命令行运行测试）
@@ -61,6 +65,9 @@ int main(int argc, char *argv[])
 
     if (parser.isSet(shotsOption))
         return runDemoShots(dbPath, parser.value(shotsOption));
+
+    if (parser.isSet(guidedOption))
+        return runGuidedDemo(dbPath);
 
     // 先连接数据库，再构建界面：这样各页的 QSqlTableModel 在创建时连接已就绪
     QString error;
